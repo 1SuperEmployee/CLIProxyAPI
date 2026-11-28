@@ -6,7 +6,7 @@ import (
 
 	"github.com/MoeForge/moego/json"
 	"github.com/MoeForge/moego/ojson"
-	antigravitygemini "github.com/router-for-me/CLIProxyAPI/v8/internal/translator/antigravity/gemini"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/translator/antigravity/requestfmt"
 	translatorcommon "github.com/router-for-me/CLIProxyAPI/v8/internal/translator/common"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/util"
 )
@@ -38,10 +38,10 @@ func convertInteractionsRequestToAntigravity(modelName string, inputRawJSON []by
 		_ = outDoc.Delete("request.tools")
 	}
 	if isClaude {
-		antigravitygemini.SanitizeAntigravityClaudeGeminiRequestSignaturesDoc(modelName, outDoc)
+		requestfmt.SanitizeAntigravityClaudeGeminiRequestSignaturesDoc(modelName, outDoc)
 	}
 	attachDefaultAntigravitySafetySettingsDoc(outDoc)
-	antigravitygemini.NormalizeAntigravityRequestDoc(outDoc)
+	requestfmt.NormalizeAntigravityRequestDoc(outDoc)
 	out := rewriteInteractionsFunctionNames(outDoc.Bytes(), functionNameMap)
 	return out, errInput
 }

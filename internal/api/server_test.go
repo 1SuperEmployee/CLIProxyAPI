@@ -2230,8 +2230,8 @@ func TestModelsWithClientVersionReturnsCodexCatalog(t *testing.T) {
 		t.Fatalf("gpt-5.5 max_tokens = %v, want 64000", gpt55["max_tokens"])
 	}
 	serviceTiers, ok := gpt55["service_tiers"].([]any)
-	if !ok || len(serviceTiers) != 0 {
-		t.Fatalf("expected current gpt-5.5 catalog without speed tiers, got %#v", gpt55["service_tiers"])
+	if !ok || !hasCodexServiceTier(serviceTiers, "priority") {
+		t.Fatalf("expected gpt-5.5 priority service tier, got %#v", gpt55["service_tiers"])
 	}
 	if sol62 == nil {
 		t.Fatal("expected gpt-6.2-sol catalog entry")
