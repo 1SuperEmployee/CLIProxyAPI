@@ -3,6 +3,7 @@
 package watcher
 
 import (
+	"os"
 	"reflect"
 	"strings"
 	"time"
