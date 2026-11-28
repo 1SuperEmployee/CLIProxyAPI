@@ -610,20 +610,13 @@ func run() (exitStatus int) {
 
 	// Keep this startup readback limited to typed routing settings. It lets the
 	// operator verify a release without opening credential-bearing configuration.
-	log.WithFields(log.Fields{
-		"session_affinity":            cfg.Routing.SessionAffinity,
-		"nearest_reset":               cfg.Routing.NearestReset,
-		"retry_rounds":                cfg.RequestRetry,
-		"max_retry_credentials":       cfg.MaxRetryCredentials,
-		"max_retry_interval_s":        cfg.MaxRetryInterval,
-		"tls_handshake_timeout_s":     cfg.TLSHandshakeTimeoutSeconds,
-		"stream_keepalive_s":          cfg.Streaming.KeepAliveSeconds,
-		"stream_bootstrap_retries":    cfg.Streaming.BootstrapRetries,
-		"credential_policy_max_limit": cfg.CredentialConcurrency.MaxLimit,
-		"quota_switch_project":        cfg.QuotaExceeded.SwitchProject,
-		"quota_switch_preview_model":  cfg.QuotaExceeded.SwitchPreviewModel,
-		"antigravity_credit_fallback": cfg.QuotaExceeded.AntigravityCredits,
-	}).Info("gateway startup routing settings")
+	log.Infof("gateway startup routing settings: "+
+		"session_affinity=%t nearest_reset=%t retry_rounds=%d max_retry_credentials=%d max_retry_interval_s=%d "+
+		"tls_handshake_timeout_s=%d stream_keepalive_s=%d stream_bootstrap_retries=%d credential_policy_max_limit=%d "+
+		"quota_switch_project=%t quota_switch_preview_model=%t antigravity_credit_fallback=%t",
+		cfg.Routing.SessionAffinity, cfg.Routing.NearestReset, cfg.RequestRetry, cfg.MaxRetryCredentials, cfg.MaxRetryInterval,
+		cfg.TLSHandshakeTimeoutSeconds, cfg.Streaming.KeepAliveSeconds, cfg.Streaming.BootstrapRetries, cfg.CredentialConcurrency.MaxLimit,
+		cfg.QuotaExceeded.SwitchProject, cfg.QuotaExceeded.SwitchPreviewModel, cfg.QuotaExceeded.AntigravityCredits)
 
 	// Set the log level based on the configuration.
 	util.SetLogLevel(cfg)
