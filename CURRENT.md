@@ -1,4 +1,16 @@
-# Live v18 transition, 18 November 2026
+# Accepted Windows release, 28 November 2026
+
+Production runs **8.1.8-se-affinity.19-rc3**, built from `5aa2e1bbbe34` on
+`se/review-v8.1.8-20261128`. The Windows amd64 executable SHA-256 is
+`135ff46c0a607aa04d1b0d63a33dd0199648c82b34b0ceaf44c4ab23d8efb0c0`.
+
+Windows and Mac passed the full suite, focused race tests and a 60-run
+stream-cancellation regression. Release checks covered durable routing, native
+conversation resumption and the usage-ledger bridge.
+The matched operator branch is `ig/v19-20261128` in `1SuperEmployee/collective-tools`.
+Its `CUTOVER-20261128.md` documents executable-only rollback to v18 RC1.
+
+## Previous v18 transition, 18 November 2026
 
 ## Accepted v18 update, 18 November 2026
 
