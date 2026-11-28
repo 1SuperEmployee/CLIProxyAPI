@@ -281,6 +281,9 @@ type Response struct {
 
 // StreamChunk represents a single streaming payload unit emitted by provider executors.
 type StreamChunk struct {
+	// ResultError records a provider failure carried by a terminal payload. The payload
+	// still reaches the client, which may disconnect before the separate Err arrives.
+	ResultError error
 	// Payload is the raw provider chunk payload.
 	Payload []byte
 	// Incomplete reports that the upstream stream ended in an incomplete terminal state
