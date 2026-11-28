@@ -75,9 +75,9 @@ func TestReloadConfigIfChanged_LoadsTheBytesItHashed(t *testing.T) {
 	// A management save truncates the file right after the watcher reads it, as
 	// os.Create/os.WriteFile do. Loading must use the bytes that were read, or the
 	// reload applies an empty config and drops the management secret.
-	original := readConfigFile
-	t.Cleanup(func() { readConfigFile = original })
-	readConfigFile = func(path string) ([]byte, error) {
+	original := loadConfigFile
+	t.Cleanup(func() { loadConfigFile = original })
+	loadConfigFile = func(path string) (*config.Config, error) {
 		data, err := original(path)
 		if err == nil {
 			if errTruncate := os.WriteFile(path, nil, 0o600); errTruncate != nil {

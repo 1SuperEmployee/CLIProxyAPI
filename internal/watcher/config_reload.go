@@ -3,9 +3,6 @@
 package watcher
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"os"
 	"reflect"
 	"strings"
 	"time"
@@ -18,11 +15,8 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
-// readConfigFile reads the config bytes once, so a concurrent save cannot change
-// what is parsed after the change check. Tests inject writes at this boundary.
-var readConfigFile = os.ReadFile
+var loadConfigFile = config.LoadConfig
 var readAuthFile = os.ReadFile
-var loadConfigDataFunc = config.LoadConfigData
 
 func (w *Watcher) stopConfigReloadTimer() {
 	w.configReloadMu.Lock()
@@ -60,56 +54,37 @@ func (w *Watcher) reloadConfigIfChanged() {
 	w.configApplyMu.Lock()
 	defer w.configApplyMu.Unlock()
 
-	data, err := readConfigFile(w.configPath)
+	// The upstream transaction parses, applies startup normalization, and hashes the
+	// committed bytes under one file lock. A later save gets a distinct hash.
+	cfg, err := loadConfigFile(w.configPath)
 	if err != nil {
-		log.Errorf("failed to read config file for hash check: %v", err)
+		log.Errorf("failed to reload config: %v", err)
 		return
 	}
-	if len(data) == 0 {
-		log.Debugf("ignoring empty config file write event")
-		return
-	}
-	sum := sha256.Sum256(data)
-	newHash := hex.EncodeToString(sum[:])
-
 	w.clientsMutex.RLock()
-	currentHash := w.lastConfigHash
+	unchanged := w.lastConfigHash != "" && w.lastConfigHash == cfg.SourceHash
 	w.clientsMutex.RUnlock()
-
-	if currentHash != "" && currentHash == newHash {
-		log.Debugf("config file content unchanged (hash match), skipping reload")
+	if unchanged {
 		return
 	}
-	log.Infof("config file changed, reloading: %s", w.configPath)
-	// Parse exactly the snapshot we hashed. A newer save remains different and
-	// is applied by its own trigger rather than being accidentally marked applied.
-	if w.reloadConfigData(data) {
+	if w.applyReloadedConfig(cfg) {
 		w.clientsMutex.Lock()
-		w.lastConfigHash = newHash
+		w.lastConfigHash = cfg.SourceHash
 		w.clientsMutex.Unlock()
 		w.persistConfigAsync()
 	}
 }
 
 func (w *Watcher) reloadConfig() bool {
-	data, errRead := readConfigFile(w.configPath)
-	if errRead != nil {
-		log.Errorf("failed to reload config: %v", errRead)
+	cfg, err := loadConfigFile(w.configPath)
+	if err != nil {
+		log.Errorf("failed to reload config: %v", err)
 		return false
 	}
-	return w.reloadConfigData(data)
+	return w.applyReloadedConfig(cfg)
 }
 
-func (w *Watcher) reloadConfigData(data []byte) bool {
-	log.Debug("=========================== CONFIG RELOAD ============================")
-	log.Debugf("starting config reload from: %s", w.configPath)
-
-	newConfig, errLoadConfig := loadConfigDataFunc(w.configPath, data)
-	if errLoadConfig != nil {
-		log.Errorf("failed to reload config: %v", errLoadConfig)
-		return false
-	}
-
+func (w *Watcher) applyReloadedConfig(newConfig *config.Config) bool {
 	resolvedNewAuthDir := ""
 	if w.mirroredAuthDir != "" {
 		newConfig.AuthDir = w.mirroredAuthDir

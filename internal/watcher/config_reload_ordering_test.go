@@ -146,17 +146,18 @@ func TestReloadConfigIfChangedReloadsAfterWriteBetweenHashAndLoad_Issue6631(t *t
 		t.Fatal(errWrite)
 	}
 
-	originalLoad := loadConfigDataFunc
-	t.Cleanup(func() { loadConfigDataFunc = originalLoad })
+	originalLoad := loadConfigFile
+	t.Cleanup(func() { loadConfigFile = originalLoad })
 	var errSave error
 	loads := 0
-	loadConfigDataFunc = func(path string, data []byte) (*config.Config, error) {
+	loadConfigFile = func(path string) (*config.Config, error) {
+		cfg, err := originalLoad(path)
 		loads++
 		if loads == 1 {
 			// A management save lands after the change check read version 1.
 			errSave = writeIssue6631Config(configPath, authDir, 2)
 		}
-		return originalLoad(path, data)
+		return cfg, err
 	}
 
 	var applied []int
